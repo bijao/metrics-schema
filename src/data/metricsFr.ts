@@ -128,7 +128,7 @@ export const METRIC_FR: Record<string, MetricFr> = {
       'Tout contexte où l’on veut un score de qualité indépendant du seuil.',
     ],
     watchOut:
-      'Sur des données très déséquilibrées, la ROC-AUC paraît optimiste car les vrais négatifs dominent. Préférez la PR-AUC quand la classe positive est rare.',
+      'Sur des données très déséquilibrées, une ROC-AUC élevée peut cacher une mauvaise précision : un taux de faux positifs minuscule, appliqué à un très grand nombre de négatifs, donne quand même beaucoup de fausses alertes. Regardez aussi la PR-AUC quand la classe positive est rare.',
   },
   'PR–AUC': {
     measures: 'Qualité du classement centrée sur la classe positive.',
@@ -207,7 +207,7 @@ export const METRIC_FR: Record<string, MetricFr> = {
     name: 'L1 · erreur absolue',
     measures: 'Taille moyenne des erreurs, dans l’unité de la cible.',
     detail:
-      'L’erreur absolue moyenne est la distance moyenne entre prédiction et vérité. Comme elle n’élève pas au carré, chaque erreur compte proportionnellement — elle est robuste aux valeurs aberrantes (outliers).',
+      'L’erreur absolue moyenne est la distance moyenne entre prédiction et vérité. Comme elle n’élève pas au carré, chaque erreur compte proportionnellement — elle est moins sensible que la MSE aux valeurs aberrantes (outliers).',
     example:
       'Des erreurs de 2, 3 et 10 unités donnent MAE = (2+3+10)/3 = 5 unités. Un « écart moyen de 5 € » est directement interprétable.',
     useCases: [
@@ -259,7 +259,7 @@ export const METRIC_FR: Record<string, MetricFr> = {
       'Compétitions avec des cibles positives très étendues.',
     ],
     watchOut:
-      'Non définie pour des prédictions négatives et sensible près de zéro ; on ajoute typiquement 1 (log1p) et on exige des sorties non négatives.',
+      'Le +1 dans le logarithme (log1p) autorise les zéros, mais la métrique n’est pas définie pour des valeurs inférieures ou égales à −1 : exigez des cibles et des prédictions non négatives.',
   },
   MAPE: {
     name: 'erreur en %',
@@ -269,7 +269,7 @@ export const METRIC_FR: Record<string, MetricFr> = {
     example:
       'Prédire 90 quand la vérité est 100 est une erreur de 10 % ; moyennée sur tous les points, on obtient un unique chiffre de « % d’écart ».',
     useCases: [
-      'Prévisions métier et financières rapportées en « % de précision ».',
+      'Prévisions métier et financières rapportées en « % d’erreur ».',
       'Comparer l’erreur entre produits ou régions d’échelles très différentes.',
       'Tableaux de bord de direction où les pourcentages se lisent plus naturellement que les unités.',
     ],

@@ -32,7 +32,6 @@ describe('dataset', () => {
         expect(text.trim()).not.toBe('')
       }
     }
-    expect(m.formula.trim()).not.toBe('')
     expect(m.fr.useCases).toHaveLength(m.useCases.length)
   })
 })

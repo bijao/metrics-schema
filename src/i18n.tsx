@@ -20,8 +20,8 @@ export const UI = {
   kicker: { en: 'Data Science · Reference Schema', fr: 'Science des données · Schéma de référence' },
   title: { en: 'The Metrics Schema', fr: 'Le schéma des métriques' },
   subtitle: {
-    en: 'Every metric that matters in a machine-learning workflow. Click any card for the intuition, a worked example, and real use cases.',
-    fr: 'Chaque métrique qui compte dans un flux de machine learning. Cliquez sur une carte pour l’intuition, un exemple chiffré et des cas d’usage réels.',
+    en: 'Every metric that matters in a machine-learning workflow. Click any card for the formula, how to read it, a worked example, and the pitfalls.',
+    fr: 'Chaque métrique qui compte dans un flux de machine learning. Cliquez sur une carte pour la formule, son interprétation, un exemple calculé et les pièges.',
   },
   legendHigher: { en: 'higher is better', fr: 'plus haut, c’est mieux' },
   legendLower: { en: 'lower is better', fr: 'plus bas, c’est mieux' },
@@ -38,9 +38,15 @@ export const UI = {
   aka: { en: 'also known as', fr: 'aussi appelé' },
   range: { en: 'range', fr: 'plage' },
   measuresLabel: { en: 'What it measures', fr: 'Ce que ça mesure' },
+  symbolsLabel: { en: 'Notation', fr: 'Notations' },
+  readingLabel: { en: 'How to read the value', fr: 'Comment lire la valeur' },
+  stepsLabel: { en: 'Step by step', fr: 'Calcul détaillé' },
+  meansLabel: { en: 'What it means', fr: 'Ce que ça veut dire' },
+  notMeansLabel: { en: 'What it does not mean', fr: 'Ce que ça ne veut pas dire' },
+  tipsLabel: { en: 'Tips', fr: 'Astuces' },
   workedLabel: { en: 'Worked example', fr: 'Exemple chiffré' },
   usedLabel: { en: "Where it's used", fr: 'Où l’utiliser' },
-  watchLabel: { en: '⚠ Watch out', fr: '⚠ À surveiller' },
+  watchLabel: { en: '⚠ Pitfalls', fr: '⚠ Pièges' },
   details: { en: 'details', fr: 'détails' },
   hintFlip: { en: 'to flip', fr: 'pour naviguer' },
   hintList: { en: 'for all metrics', fr: 'pour la liste' },
@@ -85,6 +91,20 @@ export function dirText(dir: Direction, lang: Lang, long: boolean): string {
   if (dir === 'ctx') return long ? 'context-dependent' : 'context'
   const w = dir === 'up' ? 'higher' : 'lower'
   return long ? `${w} is better` : w
+}
+
+/** A range such as "0–∞" as an interval in the notation of the language:
+ *  [0, ∞) in English, [0 ; +∞[ in French. Null when there is no range. */
+export function rangeText(range: string, lang: Lang): string | null {
+  const match = /^(.+)–([^%]+)(%?)$/.exec(range)
+  if (!match) return null
+  const [, low, high, unit] = match
+  const fr = lang === 'fr'
+  const open = low === '−∞' ? (fr ? ']' : '(') : '['
+  const close = high === '∞' ? (fr ? '[' : ')') : ']'
+  const num = (x: string) => (fr ? x.replace('.', ',').replace(/^∞$/, '+∞') : x)
+  const suffix = unit && (fr ? '\u00a0%' : '%')
+  return `${open}${num(low)}${fr ? '\u00a0;\u00a0' : ', '}${num(high)}${close}${suffix}`
 }
 
 /** The metric's localized prose fields for the active language. */
