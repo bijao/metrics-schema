@@ -1,20 +1,14 @@
 import type {
   Category,
-  Direction,
-  DirectionMeta,
   Metric,
   RawCategory,
+  Section,
   VizType,
 } from '../types'
+import { slugify } from '../routing'
+import { DIRECTION } from './direction'
 import { GUIDES } from './guides'
 import { FAMILY_FR, METRIC_FR } from './metricsFr'
-
-/** Direction badge metadata, keyed by direction. */
-const DIRECTION: Record<Direction, DirectionMeta> = {
-  up: { icon: '↑', text: 'higher', color: '#1f7a3d' },
-  down: { icon: '↓', text: 'lower', color: '#b4522f' },
-  ctx: { icon: '•', text: 'context', color: '#8a7f6d' },
-}
 
 /** The authored source of truth: 6 families, 42 metrics. */
 const RAW: RawCategory[] = [
@@ -867,6 +861,8 @@ function build(): { categories: Category[]; flat: Metric[] } {
       if (!guide) throw new Error(`Missing guide for "${m.name}"`)
       const enriched: Metric = {
         ...m,
+        slug: slugify(m.name),
+        section: 'classic',
         catName: c.name,
         catNameFr: famFr.name,
         accent: c.accent,
@@ -899,6 +895,4 @@ const { categories, flat } = build()
 
 export const CATEGORIES = categories
 export const METRICS = flat
-export const METRIC_COUNT = flat.length
-export const FAMILY_COUNT = categories.length
-export const TOTAL_LABEL = `${flat.length} metrics · ${categories.length} families`
+export const CLASSIC: Section = { id: 'classic', categories, metrics: flat }

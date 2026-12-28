@@ -1,5 +1,4 @@
 import { useEffect, type CSSProperties } from 'react'
-import { METRICS } from '../data/metrics'
 import {
   dirText,
   LangToggle,
@@ -9,14 +8,19 @@ import {
   t,
   useLang,
 } from '../i18n'
-import type { L } from '../types'
+import type { L, Metric } from '../types'
 import { Diagram } from './Diagram'
+import { Facts, References } from './Facts'
 import { Math, RichText } from './Math'
 
 interface MetricDetailProps {
+  /** The metrics of the section, in reading order. */
+  metrics: Metric[]
   index: number
+  /** Where to look up the related metrics. */
+  related: Metric[]
   onBack: () => void
-  onNavigate: (gIndex: number) => void
+  onNavigate: (slug: string) => void
 }
 
 /** A bulleted list of bilingual statements. */
@@ -35,12 +39,12 @@ function Points({ items }: { items: L[] }) {
 /** The detail view for a single metric: formula and notation, a large figure,
  *  how to read the value, a worked computation, what the value does and does not
  *  mean, use cases, pitfalls and tips, and prev/next navigation. Supports keyboard nav (←/→ to flip, Esc to return). */
-export function MetricDetail({ index, onBack, onNavigate }: MetricDetailProps) {
+export function MetricDetail({ metrics, index, related, onBack, onNavigate }: MetricDetailProps) {
   const { lang } = useLang()
-  const total = METRICS.length
-  const m = METRICS[index]
-  const prev = METRICS[(index - 1 + total) % total]
-  const next = METRICS[(index + 1) % total]
+  const total = metrics.length
+  const m = metrics[index]
+  const prev = metrics[(index - 1 + total) % total]
+  const next = metrics[(index + 1) % total]
   const copy = metricCopy(m, lang)
   const { guide } = m
   const range = rangeText(m.range, lang)
@@ -49,19 +53,19 @@ export function MetricDetail({ index, onBack, onNavigate }: MetricDetailProps) {
 
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [index])
+  }, [m])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
       if (e.key === 'Escape') onBack()
-      else if (e.key === 'ArrowLeft') onNavigate((index - 1 + total) % total)
-      else if (e.key === 'ArrowRight') onNavigate((index + 1) % total)
+      else if (e.key === 'ArrowLeft') onNavigate(prev.slug)
+      else if (e.key === 'ArrowRight') onNavigate(next.slug)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [index, total, onBack, onNavigate])
+  }, [prev, next, onBack, onNavigate])
 
   const style = {
     '--accent': m.accent,
@@ -120,6 +124,8 @@ export function MetricDetail({ index, onBack, onNavigate }: MetricDetailProps) {
             {dirText(m.dir, lang, true)}
           </span>
         </div>
+
+        {m.facts && <Facts facts={m.facts} />}
 
         <div className="detail-hero">
           <div className="detail-hero-inner">
@@ -189,20 +195,22 @@ export function MetricDetail({ index, onBack, onNavigate }: MetricDetailProps) {
             <h2 className="section-label">{t('tipsLabel', lang)}</h2>
             <Points items={guide.tips} />
           </div>
+
+          {m.facts && <References facts={m.facts} metrics={related} />}
         </div>
 
         <nav className="detail-nav">
           <button
             type="button"
             className="nav-btn"
-            onClick={() => onNavigate((index - 1 + total) % total)}
+            onClick={() => onNavigate(prev.slug)}
           >
             ← {prev.name}
           </button>
           <button
             type="button"
             className="nav-btn next"
-            onClick={() => onNavigate((index + 1) % total)}
+            onClick={() => onNavigate(next.slug)}
           >
             {next.name} →
           </button>
