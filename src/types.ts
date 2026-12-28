@@ -14,6 +14,31 @@ export interface MetricFr {
   watchOut: string
 }
 
+/** A text in both languages: [English, French]. Prose may embed inline LaTeX
+ *  between dollar signs. */
+export type L = [en: string, fr: string]
+
+/** LaTeX source, shared by both languages unless it contains words. Decimals are
+ *  always written with a point; the French comma is applied when rendering. */
+export type Tex = string | L
+
+/** The academic part of a metric's page: notation, reading guide, worked
+ *  computation, and what the value does and does not say. */
+export interface MetricGuide {
+  /** Compact formula for the card. */
+  short: Tex
+  /** Complete formula for the detail page. */
+  formula: Tex
+  /** Every symbol of the formula: [LaTeX, English, French]. */
+  symbols: [tex: string, en: string, fr: string][]
+  reading: L[]
+  worked: { setup?: L; steps: Tex[]; takeaway: L }
+  means: L[]
+  notMeans: L[]
+  pitfalls: L[]
+  tips: L[]
+}
+
 /** The kind of illustrative diagram drawn for a metric. */
 export type VizType =
   | `cm:${string}` // confusion matrix, with highlighted cells e.g. "cm:TP,FP"
@@ -32,7 +57,6 @@ export type VizType =
 export interface RawMetric {
   name: string
   alias: string
-  formula: string
   measures: string
   dir: Direction
   range: string
@@ -69,6 +93,7 @@ export interface Metric extends RawMetric {
   vizType: VizType
   dirMeta: DirectionMeta
   fr: MetricFr
+  guide: MetricGuide
 }
 
 /** A category after flattening — its metrics are enriched `Metric`s. */

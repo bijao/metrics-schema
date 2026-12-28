@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { Metric } from '../types'
-import { dirText, metricCopy, metricFrName, t, useLang } from '../i18n'
+import { dirText, metricCopy, metricFrName, rangeText, t, useLang } from '../i18n'
 import { Diagram } from './Diagram'
+import { Math } from './Math'
 
 interface MetricCardProps {
   metric: Metric
@@ -15,6 +16,7 @@ export function MetricCard({ metric: m, onOpen }: MetricCardProps) {
   const { lang } = useLang()
   const copy = metricCopy(m, lang)
   const frName = metricFrName(m, lang)
+  const range = rangeText(m.range, lang)
   const style = {
     '--accent': m.accent,
     '--tint': m.tint,
@@ -33,13 +35,19 @@ export function MetricCard({ metric: m, onOpen }: MetricCardProps) {
       </div>
       <div className="card-head">
         <h3 className="card-name">{m.name}</h3>
-        <span className="card-alias">{frName ? `${frName} · ${m.alias}` : m.alias}</span>
+        <span className="card-alias">{[frName, m.alias].filter((x) => x && x !== '—').join(' · ')}</span>
       </div>
-      <div className="card-formula">{m.formula}</div>
+      <div className="card-formula">
+        <Math tex={m.guide.short} />
+      </div>
       <p className="card-measures">{copy.measures}</p>
       <div className="card-foot">
         <span className="card-range">
-          {t('range', lang)}&nbsp;&nbsp;<b>{m.range}</b>
+          {range && (
+            <>
+              {t('range', lang)}&nbsp;&nbsp;<b>{range}</b>
+            </>
+          )}
         </span>
         <span className="card-foot-right">
           <span className="card-dir" style={{ color: m.dirMeta.color }}>

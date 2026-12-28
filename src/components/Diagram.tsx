@@ -173,21 +173,23 @@ function Clusters({ accent, softer, lang }: { accent: string; softer: string; la
   ]
   return (
     <>
-      {halos.map(([cx, cy], i) => (
-        <ellipse key={i} cx={cx} cy={cy} rx={34} ry={30} fill={softer} />
-      ))}
-      {groups.map((grp, gi) =>
-        grp.map(([cx, cy], pi) => (
-          <circle
-            key={`${gi}-${pi}`}
-            cx={cx}
-            cy={cy}
-            r={5}
-            fill={accent}
-            opacity={gi === 1 ? 0.55 : gi === 2 ? 0.8 : 1}
-          />
-        )),
-      )}
+      <g transform="translate(40 -12) scale(0.88)">
+        {halos.map(([cx, cy], i) => (
+          <ellipse key={i} cx={cx} cy={cy} rx={34} ry={30} fill={softer} />
+        ))}
+        {groups.map((grp, gi) =>
+          grp.map(([cx, cy], pi) => (
+            <circle
+              key={`${gi}-${pi}`}
+              cx={cx}
+              cy={cy}
+              r={5}
+              fill={accent}
+              opacity={gi === 1 ? 0.55 : gi === 2 ? 0.8 : 1}
+            />
+          )),
+        )}
+      </g>
       <text x={170} y={154} textAnchor="middle" fontSize={11} fill={MUT}>{t('figClusters', lang)}</text>
     </>
   )

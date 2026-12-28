@@ -6,6 +6,7 @@ import type {
   RawCategory,
   VizType,
 } from '../types'
+import { GUIDES } from './guides'
 import { FAMILY_FR, METRIC_FR } from './metricsFr'
 
 /** Direction badge metadata, keyed by direction. */
@@ -26,7 +27,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Accuracy',
         alias: 'proportion correct',
-        formula: '(TP+TN)/N',
         measures: 'Share of all predictions that are correct.',
         dir: 'up',
         range: '0–1',
@@ -45,7 +45,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Precision',
         alias: 'PPV',
-        formula: 'TP / (TP+FP)',
         measures: 'Of everything flagged positive, the fraction that truly is.',
         dir: 'up',
         range: '0–1',
@@ -64,7 +63,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Recall',
         alias: 'Sensitivity · TPR',
-        formula: 'TP / (TP+FN)',
         measures: 'Of all real positives, the fraction the model catches.',
         dir: 'up',
         range: '0–1',
@@ -83,7 +81,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Specificity',
         alias: 'TNR',
-        formula: 'TN / (TN+FP)',
         measures: 'Of all real negatives, the fraction correctly rejected.',
         dir: 'up',
         range: '0–1',
@@ -102,7 +99,6 @@ const RAW: RawCategory[] = [
       {
         name: 'F1 Score',
         alias: 'F-measure',
-        formula: '2·P·R / (P+R)',
         measures: 'Harmonic mean of precision and recall — one balanced number.',
         dir: 'up',
         range: '0–1',
@@ -121,7 +117,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Fβ Score',
         alias: 'weighted F',
-        formula: '(1+β²)PR / (β²P+R)',
         measures: 'Precision/recall trade-off tuned by β.',
         dir: 'up',
         range: '0–1',
@@ -140,7 +135,6 @@ const RAW: RawCategory[] = [
       {
         name: 'ROC–AUC',
         alias: 'AUROC',
-        formula: '∫ TPR d(FPR)',
         measures: 'Ranking ability across every threshold.',
         dir: 'up',
         range: '0–1',
@@ -154,12 +148,11 @@ const RAW: RawCategory[] = [
           'Any setting where you want a threshold-independent quality score.',
         ],
         watchOut:
-          'On heavily imbalanced data ROC-AUC looks optimistic because true negatives dominate. Prefer PR-AUC when the positive class is rare.',
+          'On heavily imbalanced data a high ROC-AUC can hide poor precision: a tiny false positive rate, applied to a huge number of negatives, still means many false alarms. Look at PR-AUC as well when the positive class is rare.',
       },
       {
         name: 'PR–AUC',
         alias: 'Avg. Precision',
-        formula: 'area under P–R curve',
         measures: 'Ranking quality focused on the positive class.',
         dir: 'up',
         range: '0–1',
@@ -178,7 +171,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Log Loss',
         alias: 'Cross-entropy',
-        formula: '−(1/n)Σ[y·log ŷ + (1−y)·log(1−ŷ)]',
         measures: 'How good the predicted probabilities are: calibration and separation together.',
         dir: 'down',
         range: '0–∞',
@@ -197,7 +189,6 @@ const RAW: RawCategory[] = [
       {
         name: 'MCC',
         alias: 'φ coefficient',
-        formula: '(TP·TN−FP·FN) / √((TP+FP)(TP+FN)(TN+FP)(TN+FN))',
         measures: 'Balanced quality across all confusion-matrix cells.',
         dir: 'up',
         range: '−1–1',
@@ -216,7 +207,6 @@ const RAW: RawCategory[] = [
       {
         name: "Cohen's Kappa",
         alias: 'κ',
-        formula: '(pₒ−pₑ)/(1−pₑ)',
         measures: 'Agreement corrected for what chance would give.',
         dir: 'up',
         range: '−1–1',
@@ -235,7 +225,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Balanced Accuracy',
         alias: 'macro recall',
-        formula: '(TPR+TNR)/2',
         measures: 'Accuracy that treats each class equally.',
         dir: 'up',
         range: '0–1',
@@ -262,12 +251,11 @@ const RAW: RawCategory[] = [
       {
         name: 'MAE',
         alias: 'L1 error',
-        formula: '(1/n)Σ|y−ŷ|',
         measures: "Average size of the errors, in the target's units.",
         dir: 'down',
         range: '0–∞',
         detail:
-          "Mean absolute error is the average distance between prediction and truth. Because it doesn't square, every error counts in proportion — it is robust to outliers.",
+          "Mean absolute error is the average distance between prediction and truth. Because it doesn't square, every error counts in proportion — it is less sensitive to outliers than MSE.",
         example:
           "Errors of 2, 3 and 10 units give MAE = (2+3+10)/3 = 5 units. A '$5 average miss' is directly interpretable.",
         useCases: [
@@ -281,7 +269,6 @@ const RAW: RawCategory[] = [
       {
         name: 'MSE',
         alias: 'L2 error',
-        formula: '(1/n)Σ(y−ŷ)²',
         measures: 'Average squared error — big misses hurt most.',
         dir: 'down',
         range: '0–∞',
@@ -300,7 +287,6 @@ const RAW: RawCategory[] = [
       {
         name: 'RMSE',
         alias: 'root MSE',
-        formula: '√MSE',
         measures: "Typical error size, back in the target's units.",
         dir: 'down',
         range: '0–∞',
@@ -319,7 +305,6 @@ const RAW: RawCategory[] = [
       {
         name: 'RMSLE',
         alias: 'log RMSE',
-        formula: '√mean(log-ratio²)',
         measures: 'Relative (percentage-like) error, penalising under-prediction.',
         dir: 'down',
         range: '0–∞',
@@ -333,12 +318,11 @@ const RAW: RawCategory[] = [
           'Competitions with wide-ranging positive targets.',
         ],
         watchOut:
-          'Undefined for negative predictions and sensitive near zero; typically you add 1 (log1p) and require non-negative outputs.',
+          'The +1 inside the logarithm (log1p) allows zeros, but the metric is undefined for values of −1 or below: require non-negative targets and predictions.',
       },
       {
         name: 'MAPE',
         alias: '% error',
-        formula: '(100/n)Σ|(y−ŷ)/y|',
         measures: 'Average error expressed as a percentage.',
         dir: 'down',
         range: '0–∞%',
@@ -347,7 +331,7 @@ const RAW: RawCategory[] = [
         example:
           'Predicting 90 when truth is 100 is a 10% error; averaged across all points you get a single ‘% off’ figure.',
         useCases: [
-          "Business and finance forecasts reported as '% accuracy'.",
+          "Business and finance forecasts reported as a '% error'.",
           'Comparing error across products or regions of very different scale.',
           'Executive dashboards where percentages read more naturally than units.',
         ],
@@ -357,7 +341,6 @@ const RAW: RawCategory[] = [
       {
         name: 'R²',
         alias: 'coeff. of determ.',
-        formula: '1 − SSᵣₑₛ/SSₜₒₜ',
         measures: "Fraction of the target's variance the model explains.",
         dir: 'up',
         range: '−∞–1',
@@ -376,10 +359,9 @@ const RAW: RawCategory[] = [
       {
         name: 'Adjusted R²',
         alias: '—',
-        formula: '1−(1−R²)(n−1)/(n−p−1)',
         measures: 'R² penalised for the number of predictors.',
         dir: 'up',
-        range: '≤1',
+        range: '−∞–1',
         detail:
           'Adjusted R² docks R² for each feature added, rising only if the new predictor helps more than chance. It enables fair comparison across model sizes.',
         example:
@@ -395,7 +377,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Huber Loss',
         alias: 'smooth L1',
-        formula: 'quad. near 0, linear tails',
         measures: 'A robust hybrid of MSE and MAE.',
         dir: 'down',
         range: '0–∞',
@@ -422,7 +403,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Silhouette',
         alias: '—',
-        formula: '(b−a)/max(a,b)',
         measures: 'How well each point sits in its cluster vs. the nearest one.',
         dir: 'up',
         range: '−1–1',
@@ -441,7 +421,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Davies–Bouldin',
         alias: 'DBI',
-        formula: 'avg. max similarity',
         measures: 'Average worst-case cluster overlap — lower is tighter.',
         dir: 'down',
         range: '0–∞',
@@ -460,7 +439,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Calinski–Harabasz',
         alias: 'VRC',
-        formula: 'between/within var.',
         measures: 'Ratio of between-cluster to within-cluster variance.',
         dir: 'up',
         range: '0–∞',
@@ -479,7 +457,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Inertia',
         alias: 'WCSS',
-        formula: 'Σ‖x−μ‖²',
         measures: 'Total squared distance of points to their centroids.',
         dir: 'down',
         range: '0–∞',
@@ -498,7 +475,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Adjusted Rand Index',
         alias: 'ARI',
-        formula: 'chance-corrected pairs',
         measures: 'How well clusters match known labels, vs chance.',
         dir: 'up',
         range: '−0.5–1',
@@ -517,7 +493,6 @@ const RAW: RawCategory[] = [
       {
         name: 'NMI',
         alias: 'norm. mutual info',
-        formula: 'MI(U,V)/mean(H)',
         measures: 'Shared information between a clustering and labels.',
         dir: 'up',
         range: '0–1',
@@ -544,7 +519,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Precision@k',
         alias: 'P@k',
-        formula: 'rel in top-k / k',
         measures: 'How relevant the top-k results are.',
         dir: 'up',
         range: '0–1',
@@ -563,7 +537,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Recall@k',
         alias: 'R@k',
-        formula: 'rel in top-k / all rel',
         measures: 'Coverage of relevant items within top-k.',
         dir: 'up',
         range: '0–1',
@@ -582,7 +555,6 @@ const RAW: RawCategory[] = [
       {
         name: 'MAP',
         alias: 'mean avg. precision',
-        formula: 'mean(AP over queries)',
         measures: 'Ranking quality averaged over many queries.',
         dir: 'up',
         range: '0–1',
@@ -601,7 +573,6 @@ const RAW: RawCategory[] = [
       {
         name: 'NDCG',
         alias: 'norm. DCG',
-        formula: 'DCG / IDCG',
         measures: 'Graded relevance discounted by position, normalised.',
         dir: 'up',
         range: '0–1',
@@ -620,7 +591,6 @@ const RAW: RawCategory[] = [
       {
         name: 'MRR',
         alias: 'mean recip. rank',
-        formula: 'mean(1 / rank₁)',
         measures: 'How high the first correct answer appears.',
         dir: 'up',
         range: '0–1',
@@ -639,7 +609,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Hit Rate',
         alias: 'HR@k',
-        formula: 'queries w/ ≥1 hit / N',
         measures: 'Share of queries with at least one relevant hit.',
         dir: 'up',
         range: '0–1',
@@ -666,7 +635,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Brier Score',
         alias: '—',
-        formula: '(1/n)Σ(ŷ−y)²',
         measures: 'Mean squared error of predicted probabilities.',
         dir: 'down',
         range: '0–1',
@@ -685,7 +653,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Expected Calib. Error',
         alias: 'ECE',
-        formula: 'Σ|acc−conf|·wₖ',
         measures: 'Gap between stated confidence and real accuracy.',
         dir: 'down',
         range: '0–1',
@@ -704,7 +671,6 @@ const RAW: RawCategory[] = [
       {
         name: 'KL Divergence',
         alias: 'relative entropy',
-        formula: 'Σ p·log(p/q)',
         measures: 'Information lost approximating one distribution with another.',
         dir: 'down',
         range: '0–∞',
@@ -723,7 +689,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Cross-Entropy',
         alias: 'H(p,q)',
-        formula: '−Σ p·log q',
         measures: 'Cost of describing the true distribution with the predicted one.',
         dir: 'down',
         range: '0–∞',
@@ -750,7 +715,6 @@ const RAW: RawCategory[] = [
       {
         name: 'p-value',
         alias: 'observed significance level',
-        formula: 'P(T ≥ t_obs | H₀)',
         measures: 'How compatible the data are with the null hypothesis.',
         dir: 'ctx',
         range: '0–1',
@@ -769,7 +733,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Confidence Interval',
         alias: 'CI',
-        formula: 'estimate ± margin',
         measures: 'A plausible range for an unknown parameter.',
         dir: 'ctx',
         range: '—',
@@ -788,7 +751,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Pearson r',
         alias: 'linear corr.',
-        formula: 'cov / (σₓσᵧ)',
         measures: 'Strength and direction of a linear relationship.',
         dir: 'ctx',
         range: '−1–1',
@@ -807,7 +769,6 @@ const RAW: RawCategory[] = [
       {
         name: 'Spearman ρ',
         alias: 'rank corr.',
-        formula: 'Pearson on ranks',
         measures: 'Strength of a monotonic relationship.',
         dir: 'ctx',
         range: '−1–1',
@@ -826,7 +787,6 @@ const RAW: RawCategory[] = [
       {
         name: 'KS Statistic',
         alias: 'Kolmogorov–Smirnov',
-        formula: 'max|F₁−F₂|',
         measures: 'Largest gap between two cumulative distributions.',
         dir: 'ctx',
         range: '0–1',
@@ -845,7 +805,6 @@ const RAW: RawCategory[] = [
       {
         name: 'PSI',
         alias: 'pop. stability index',
-        formula: 'Σ(a−e)·ln(a/e)',
         measures: 'How much a distribution has shifted over time.',
         dir: 'down',
         range: '0–∞',
@@ -904,6 +863,8 @@ function build(): { categories: Category[]; flat: Metric[] } {
     const metrics = c.metrics.map((m): Metric => {
       const fr = METRIC_FR[m.name]
       if (!fr) throw new Error(`Missing French metric translation for "${m.name}"`)
+      const guide = GUIDES[m.name]
+      if (!guide) throw new Error(`Missing guide for "${m.name}"`)
       const enriched: Metric = {
         ...m,
         catName: c.name,
@@ -915,6 +876,7 @@ function build(): { categories: Category[]; flat: Metric[] } {
         vizType: typeFor(c.name, m.name),
         dirMeta: DIRECTION[m.dir],
         fr,
+        guide,
       }
       flat.push(enriched)
       return enriched

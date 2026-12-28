@@ -5,10 +5,13 @@ import {
   LangToggle,
   metricCopy,
   metricFrName,
+  rangeText,
   t,
   useLang,
 } from '../i18n'
+import type { L } from '../types'
 import { Diagram } from './Diagram'
+import { Math, RichText } from './Math'
 
 interface MetricDetailProps {
   index: number
@@ -16,9 +19,22 @@ interface MetricDetailProps {
   onNavigate: (gIndex: number) => void
 }
 
-/** The detail view for a single metric: formula, badges, a large illustrative
- *  figure, intuition, a worked example, use cases, a pitfall, and prev/next
- *  navigation. Supports keyboard nav (←/→ to flip, Esc to return). */
+/** A bulleted list of bilingual statements. */
+function Points({ items }: { items: L[] }) {
+  return (
+    <ul className="points">
+      {items.map((item) => (
+        <li key={item[0]}>
+          <RichText text={item} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The detail view for a single metric: formula and notation, a large figure,
+ *  how to read the value, a worked computation, what the value does and does not
+ *  mean, use cases, pitfalls and tips, and prev/next navigation. Supports keyboard nav (←/→ to flip, Esc to return). */
 export function MetricDetail({ index, onBack, onNavigate }: MetricDetailProps) {
   const { lang } = useLang()
   const total = METRICS.length
@@ -26,6 +42,8 @@ export function MetricDetail({ index, onBack, onNavigate }: MetricDetailProps) {
   const prev = METRICS[(index - 1 + total) % total]
   const next = METRICS[(index + 1) % total]
   const copy = metricCopy(m, lang)
+  const { guide } = m
+  const range = rangeText(m.range, lang)
   const frName = metricFrName(m, lang)
   const catLabel = lang === 'fr' ? m.catNameFr : m.catName
 
@@ -68,16 +86,35 @@ export function MetricDetail({ index, onBack, onNavigate }: MetricDetailProps) {
 
         <h1 className="detail-title">{m.name}</h1>
         {frName && <div className="detail-namefr">{frName}</div>}
-        <div className="detail-alias">
-          {t('aka', lang)}&nbsp;&nbsp;{m.alias}
+        {m.alias !== '—' && (
+          <div className="detail-alias">
+            {t('aka', lang)}&nbsp;&nbsp;{m.alias}
+          </div>
+        )}
+
+        <div className="detail-formula">
+          <Math tex={guide.formula} display />
+          <h2 className="notation-label">{t('symbolsLabel', lang)}</h2>
+          <dl className="notation">
+            {guide.symbols.map(([tex, en, fr]) => (
+              <div key={tex}>
+                <dt>
+                  <Math tex={tex} />
+                </dt>
+                <dd>
+                  <RichText text={[en, fr]} />
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <div className="detail-formula">{m.formula}</div>
-
         <div className="detail-badges">
-          <span className="badge">
-            {t('range', lang)}&nbsp;&nbsp;<b>{m.range}</b>
-          </span>
+          {range && (
+            <span className="badge">
+              {t('range', lang)}&nbsp;&nbsp;<b>{range}</b>
+            </span>
+          )}
           <span className="badge dir" style={{ color: m.dirMeta.color }}>
             <span className="icon">{m.dirMeta.icon}</span>
             {dirText(m.dir, lang, true)}
@@ -97,9 +134,37 @@ export function MetricDetail({ index, onBack, onNavigate }: MetricDetailProps) {
             <p className="detail-text">{copy.detail}</p>
           </div>
 
+          <div>
+            <h2 className="section-label">{t('readingLabel', lang)}</h2>
+            <Points items={guide.reading} />
+          </div>
+
           <div className="worked">
             <h2 className="section-label">{t('workedLabel', lang)}</h2>
             <p>{copy.example}</p>
+            <h3 className="steps-label">{t('stepsLabel', lang)}</h3>
+            {guide.worked.setup && (
+              <p>
+                <RichText text={guide.worked.setup} />
+              </p>
+            )}
+            {guide.worked.steps.map((step, i) => (
+              <Math key={i} tex={step} display />
+            ))}
+            <p className="takeaway">
+              <RichText text={guide.worked.takeaway} />
+            </p>
+          </div>
+
+          <div className="meanings">
+            <div className="meaning yes">
+              <h2 className="section-label">{t('meansLabel', lang)}</h2>
+              <Points items={guide.means} />
+            </div>
+            <div className="meaning no">
+              <h2 className="section-label">{t('notMeansLabel', lang)}</h2>
+              <Points items={guide.notMeans} />
+            </div>
           </div>
 
           <div>
@@ -117,6 +182,12 @@ export function MetricDetail({ index, onBack, onNavigate }: MetricDetailProps) {
           <div className="watchout">
             <h2 className="section-label">{t('watchLabel', lang)}</h2>
             <p>{copy.watchOut}</p>
+            <Points items={guide.pitfalls} />
+          </div>
+
+          <div className="tips">
+            <h2 className="section-label">{t('tipsLabel', lang)}</h2>
+            <Points items={guide.tips} />
           </div>
         </div>
 
