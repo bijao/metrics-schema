@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { METRICS } from '../src/data/metrics'
+import { GENAI } from '../src/data/genai'
 import { GUIDES } from '../src/data/guides'
 import { rangeText } from '../src/i18n'
 import { formulaParts, localTex, renderTex, splitMath } from '../src/latex'
 import type { L, Lang, MetricGuide } from '../src/types'
 
+const ALL = [...METRICS, ...GENAI.metrics]
 const LANGS: Lang[] = ['en', 'fr']
 const prose = (g: MetricGuide): L[] => [
   ...g.symbols.map(([, en, fr]): L => [en, fr]),
@@ -17,7 +19,7 @@ describe('guides', () => {
     expect(Object.keys(GUIDES).sort()).toEqual(METRICS.map((m) => m.name).sort())
   })
 
-  it.each(METRICS)('$name: every formula is valid LaTeX in both languages', ({ guide }) => {
+  it.each(ALL)('$name: every formula is valid LaTeX in both languages', ({ guide }) => {
     for (const lang of LANGS) {
       renderTex(guide.short, lang)
       for (const tex of [guide.formula, ...guide.worked.steps]) {
@@ -35,7 +37,7 @@ describe('guides', () => {
     }
   })
 
-  it.each(METRICS)('$name: every section is filled in, in both languages', ({ guide }) => {
+  it.each(ALL)('$name: every section is filled in, in both languages', ({ guide }) => {
     for (const list of [guide.symbols, guide.reading, guide.worked.steps, guide.means, guide.notMeans, guide.pitfalls, guide.tips]) {
       expect(list.length).toBeGreaterThan(0)
     }

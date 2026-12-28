@@ -1,29 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { METRICS } from './data/metrics'
+import { CLASSIC } from './data/metrics'
 import { MetricList } from './components/MetricList'
 import { MetricDetail } from './components/MetricDetail'
-import { LangContext, LANG_STORAGE_KEY } from './i18n'
-import type { Lang } from './types'
-
-/** URL-friendly slug for a metric name, used for shareable detail links. */
-function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^\w\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-}
-
-const SLUGS = METRICS.map((m) => slugify(m.name))
-
-/** Resolve the selected metric index from the current location hash. */
-function indexFromHash(): number | null {
-  const hash = window.location.hash.replace(/^#\/?/, '')
-  if (!hash) return null
-  const i = SLUGS.indexOf(hash)
-  return i >= 0 ? i : null
-}
+import { LangContext, LANG_STORAGE_KEY, t } from './i18n'
+import { HOME_HASH, parseHash, resolve } from './routing'
+import type { Lang, Section } from './types'
 
 /** Read the persisted language, defaulting to English. */
 function initialLang(): Lang {
@@ -35,7 +16,10 @@ function initialLang(): Lang {
 }
 
 export default function App() {
-  const [selected, setSelected] = useState<number | null>(() => indexFromHash())
+  const [route, setRoute] = useState(() => parseHash(window.location.hash))
+  const [genai, setGenai] = useState<Section | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [query, setQuery] = useState('')
   const [lang, setLangState] = useState<Lang>(() => initialLang())
 
   // Persist the language choice and reflect it on <html lang> for a11y/SEO.
@@ -54,32 +38,79 @@ export default function App() {
 
   // Keep state in sync with back/forward navigation and manual hash edits.
   useEffect(() => {
-    const onHashChange = () => setSelected(indexFromHash())
+    const onHashChange = () => setRoute(parseHash(window.location.hash))
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  const open = useCallback((gIndex: number) => {
-    window.location.hash = SLUGS[gIndex]
-  }, [])
-
-  const back = useCallback(() => {
-    if (indexFromHash() !== null) {
-      // Prefer real history so the browser back button behaves as expected.
-      history.pushState(null, '', window.location.pathname + window.location.search)
-      setSelected(null)
-    } else {
-      setSelected(null)
+  // The generative-AI section is a separate file, fetched when an address needs
+  // it or when a search has to look into both sections.
+  const view = resolve(route, CLASSIC, genai)
+  const needsGenai = !genai && (view === null || query.trim() !== '')
+  useEffect(() => {
+    if (!needsGenai) return
+    let live = true
+    import('./data/genai').then(
+      (m) => live && setGenai(m.GENAI),
+      () => live && setFailed(true),
+    )
+    return () => {
+      live = false
     }
+  }, [needsGenai])
+
+  const open = useCallback((slug: string) => {
+    window.location.hash = slug
   }, [])
 
-  return (
-    <LangContext.Provider value={{ lang, setLang }}>
-      {selected !== null ? (
-        <MetricDetail index={selected} onBack={back} onNavigate={open} />
-      ) : (
-        <MetricList onOpen={open} />
-      )}
-    </LangContext.Provider>
-  )
+  const sectionId = view?.section.id
+  const back = useCallback(() => {
+    if (sectionId === 'genai') {
+      window.location.hash = HOME_HASH.genai
+    } else {
+      history.pushState(null, '', window.location.pathname + window.location.search)
+      setRoute({ home: 'classic' })
+    }
+  }, [sectionId])
+
+  let page
+  if (view === null) {
+    page = (
+      <div className="page status" role="status">
+        <p>{t(failed ? 'loadFailed' : 'loading', lang)}</p>
+        {failed && (
+          <>
+            {/* A full reload also recovers from files renamed by a new release. */}
+            <button type="button" className="back" onClick={() => window.location.reload()}>
+              {t('retry', lang)}
+            </button>
+            <a href={HOME_HASH.classic}>{t('sectionClassic', lang)}</a>
+          </>
+        )}
+      </div>
+    )
+  } else if (view.index !== null) {
+    page = (
+      <MetricDetail
+        metrics={view.section.metrics}
+        index={view.index}
+        related={[...CLASSIC.metrics, ...(genai?.metrics ?? [])]}
+        onBack={back}
+        onNavigate={open}
+      />
+    )
+  } else {
+    page = (
+      <MetricList
+        key={view.section.id}
+        section={view.section}
+        other={view.section.id === 'classic' ? genai : CLASSIC}
+        query={query}
+        onQuery={setQuery}
+        onOpen={open}
+      />
+    )
+  }
+
+  return <LangContext.Provider value={{ lang, setLang }}>{page}</LangContext.Provider>
 }

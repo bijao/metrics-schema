@@ -52,6 +52,51 @@ export type VizType =
   | 'pval'
   | 'ci'
   | 'residual'
+  | `trials:${'rate' | 'any' | 'all'}` // tasks × attempts, with the rule that is applied
+  | 'horizon'
+  | 'faults'
+  | `overlap:${'words' | 'meaning' | 'question'}`
+  | `duel:${'win' | 'reject'}`
+  | 'tokens'
+  | 'agreement'
+  | 'passages'
+  | 'logistic'
+  | `claims:${number}/${number}` // marked claims out of the total
+  | `claims:${number}/${number}:bad`
+  | 'meanings'
+  | `path:${'arguments' | 'set' | 'order' | 'calls' | 'error' | 'loop' | 'milestones'}`
+  | `timeline:${'first' | 'rest' | 'all'}`
+  | `load:${'throughput' | 'goodput'}`
+  | `stack:${'attempted' | 'tokens' | 'cost' | 'cache'}`
+  | `gate:${'resolution' | 'escalation' | 'attack' | 'utility' | 'violation' | 'refusal'}`
+
+/** The two halves of the site. */
+export type SectionId = 'classic' | 'genai'
+
+export type Grader = 'code' | 'llm' | 'human'
+export type Phase = 'offline' | 'online'
+/** Where the definition comes from: a paper or specification, one vendor's
+ *  documentation, or common usage without a reference definition. */
+export type DefinitionStatus = 'published' | 'vendor' | 'informal'
+
+export interface Source {
+  title: string
+  url: string
+  /** Month the page was last read, as YYYY-MM. */
+  checked: string
+}
+
+/** How a generative-AI metric is obtained, and where its definition is from. */
+export interface MetricFacts {
+  graders: Grader[]
+  phases: Phase[]
+  definition: DefinitionStatus
+  /** Name in the OpenTelemetry GenAI conventions, when there is one. */
+  otel?: string
+  sources: Source[]
+  /** Slugs of related metrics, in either section. */
+  related: string[]
+}
 
 /** A single metric, as authored in the source data. */
 export interface RawMetric {
@@ -84,6 +129,8 @@ export interface DirectionMeta {
 /** A metric after flattening — carries its category context, a global index,
  *  its resolved direction, the diagram type to draw, and its French copy. */
 export interface Metric extends RawMetric {
+  slug: string
+  section: SectionId
   catName: string
   catNameFr: string
   accent: string
@@ -94,6 +141,7 @@ export interface Metric extends RawMetric {
   dirMeta: DirectionMeta
   fr: MetricFr
   guide: MetricGuide
+  facts?: MetricFacts
 }
 
 /** A category after flattening — its metrics are enriched `Metric`s. */
@@ -105,5 +153,12 @@ export interface Category {
   accent: string
   tint: string
   num: string
+  metrics: Metric[]
+}
+
+/** A section of the site; each metric's `gIndex` is its position in `metrics`. */
+export interface Section {
+  id: SectionId
+  categories: Category[]
   metrics: Metric[]
 }

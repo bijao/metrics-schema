@@ -6,7 +6,7 @@ import { Math } from './Math'
 
 interface MetricCardProps {
   metric: Metric
-  onOpen: (gIndex: number) => void
+  onOpen: (slug: string) => void
 }
 
 /** A single metric card in the list view: thumbnail diagram, name (English
@@ -27,7 +27,7 @@ export function MetricCard({ metric: m, onOpen }: MetricCardProps) {
       type="button"
       className="card"
       style={style}
-      onClick={() => onOpen(m.gIndex)}
+      onClick={() => onOpen(m.slug)}
       aria-label={`${m.name} — ${t('details', lang)}`}
     >
       <div className="card-thumb">

@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react'
-import { CATEGORIES, FAMILY_COUNT, METRIC_COUNT } from '../data/metrics'
-import type { Category, Lang, Metric } from '../types'
+import { SECTION_SIZE } from '../data/sections'
+import { HOME_HASH } from '../routing'
+import type { Category, Lang, Metric, Section, SectionId } from '../types'
 import {
   familyName,
   LangToggle,
@@ -29,29 +30,39 @@ function matches(m: Metric, q: string, lang: Lang): boolean {
 }
 
 interface MetricListProps {
-  onOpen: (gIndex: number) => void
+  section: Section
+  /** The section not on screen, once loaded: searches also look into it. */
+  other: Section | null
+  query: string
+  onQuery: (query: string) => void
+  onOpen: (slug: string) => void
 }
 
-/** The list view: editorial masthead, language switch, family filter + search,
+const SECTIONS: { id: SectionId; label: 'sectionClassic' | 'sectionGenai' }[] = [
+  { id: 'classic', label: 'sectionClassic' },
+  { id: 'genai', label: 'sectionGenai' },
+]
+
+/** The home of a section: masthead, section and language switches, family filter + search,
  *  and the category-grouped grid of metric cards. */
-export function MetricList({ onOpen }: MetricListProps) {
+export function MetricList({ section, other, query, onQuery, onOpen }: MetricListProps) {
   const { lang } = useLang()
   const [family, setFamily] = useState<string | null>(null)
-  const [query, setQuery] = useState('')
 
   const q = query.trim().toLowerCase()
 
   const filtered: Category[] = useMemo(() => {
-    return CATEGORIES.filter((c) => family === null || c.name === family)
+    return section.categories.filter((c) => family === null || c.name === family)
       .map((c) => ({
         ...c,
         metrics: q ? c.metrics.filter((m) => matches(m, q, lang)) : c.metrics,
       }))
       .filter((c) => c.metrics.length > 0)
-  }, [family, q, lang])
+  }, [section, family, q, lang])
 
   const shownCount = filtered.reduce((n, c) => n + c.metrics.length, 0)
-  const totalLabel = `${METRIC_COUNT} ${t('metricsWord', lang)} · ${FAMILY_COUNT} ${t('familiesWord', lang)}`
+  const totalLabel = `${section.metrics.length} ${t('metricsWord', lang)} · ${section.categories.length} ${t('familiesWord', lang)}`
+  const elsewhere = q && other ? other.metrics.filter((m) => matches(m, q, lang)).length : 0
 
   return (
     <div className="page">
@@ -66,7 +77,17 @@ export function MetricList({ onOpen }: MetricListProps) {
               </span>
             </div>
             <h1 className="title">{t('title', lang)}</h1>
-            <p className="subtitle">{t('subtitle', lang)}</p>
+            <nav className="sections" aria-label={t('sectionsAria', lang)}>
+              {SECTIONS.map(({ id, label }) => (
+                <a key={id} href={HOME_HASH[id]} aria-current={id === section.id ? 'page' : undefined}>
+                  <span>{t(label, lang)}</span>
+                  <small>
+                    {SECTION_SIZE[id]} {t('metricsWord', lang)}
+                  </small>
+                </a>
+              ))}
+            </nav>
+            <p className="subtitle">{t(section.id === 'genai' ? 'subtitleGenai' : 'subtitle', lang)}</p>
             <div className="legend">
               <span>
                 <span className="up">↑</span> {t('legendHigher', lang)}
@@ -89,7 +110,7 @@ export function MetricList({ onOpen }: MetricListProps) {
                 >
                   {t('all', lang)}
                 </button>
-                {CATEGORIES.map((c) => (
+                {section.categories.map((c) => (
                   <button
                     key={c.name}
                     type="button"
@@ -107,13 +128,22 @@ export function MetricList({ onOpen }: MetricListProps) {
                 <input
                   type="search"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => onQuery(e.target.value)}
                   placeholder={t('searchPlaceholder', lang)}
                   aria-label={t('searchAria', lang)}
                 />
               </div>
             </div>
           </header>
+
+          {elsewhere > 0 && (
+            <p className="elsewhere">
+              <a href={HOME_HASH[section.id === 'classic' ? 'genai' : 'classic']}>
+                {elsewhere} {t(elsewhere === 1 ? 'resultIn' : 'resultsIn', lang)}{' '}
+                {t(section.id === 'classic' ? 'sectionGenai' : 'sectionClassic', lang)} →
+              </a>
+            </p>
+          )}
 
           {filtered.length === 0 ? (
             <p className="no-results">

@@ -1,15 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { t, useLang } from '../i18n'
 import type { Lang, VizType } from '../types'
-
-// Shared palette for the diagrams.
-const AX = '#c9bda6'
-const MUT = '#8a7f6d'
-const OFF = '#f2ece0'
-const OFS = '#e2d9c6'
-const RED = '#b4522f'
-const INK = '#3a342b'
-const OFF_TEXT = '#b3a78f'
+import { GENAI_FIGURES } from './GenaiDiagram'
+import { AX, INK, MUT, OFF, OFF_TEXT, OFS, RED } from './palette'
 
 interface DiagramProps {
   type: VizType
@@ -57,7 +50,12 @@ function renderBody(
   if (type === 'scatter') return <Scatter accent={accent} lang={lang} />
   if (type === 'pval') return <PValue lang={lang} />
   if (type === 'ci') return <ConfidenceInterval accent={accent} lang={lang} />
-  return null
+  if (type.startsWith('trials:')) return <Trials rule={type.slice(7)} accent={accent} lang={lang} />
+  if (type === 'horizon') return <Horizon accent={accent} lang={lang} />
+  if (type === 'faults') return <Faults accent={accent} lang={lang} />
+  const [figure, ...part] = type.split(':')
+  const Figure = GENAI_FIGURES[figure]
+  return Figure ? <Figure part={part.join(':')} accent={accent} lang={lang} /> : null
 }
 
 function ConfusionMatrix({ type, accent, lang }: { type: string; accent: string; lang: Lang }) {
@@ -273,6 +271,76 @@ function ConfidenceInterval({ accent, lang }: { accent: string; lang: Lang }) {
       <circle cx={172} cy={90} r={7} fill={accent} />
       <text x={172} y={66} textAnchor="middle" fontSize={12} fill={INK} fontFamily="'IBM Plex Mono', monospace">{t('figEstimate', lang)}</text>
       <text x={172} y={124} textAnchor="middle" fontSize={11} fill={MUT}>{t('figCi', lang)}</text>
+    </>
+  )
+}
+
+/** Four tasks attempted four times, with 4, 3, 2 and 0 successes: the data of
+ *  the worked examples. `any` and `all` mark the tasks that satisfy the rule. */
+function Trials({ rule, accent, lang }: { rule: string; accent: string; lang: Lang }) {
+  const tasks = ['1111', '1011', '0110', '0000']
+  const caption = rule === 'any' ? 'figTrialsAny' : rule === 'all' ? 'figTrialsAll' : 'figTrialsRate'
+  return (
+    <>
+      <text x={62} y={74} textAnchor="middle" fontSize={11} fill={MUT} transform="rotate(-90 62 74)">{t('figTasks', lang)}</text>
+      {tasks.map((task, i) => {
+        const y = 14 + i * 31
+        const met = task.includes(rule === 'any' ? '1' : '1111')
+        return (
+          <g key={task}>
+            {[...task].map((ok, j) => (
+              <rect key={j} x={80 + j * 40} y={y} width={34} height={24} rx={6} fill={ok === '1' ? accent : OFF} stroke={ok === '1' ? accent : OFS} strokeWidth={1.2} />
+            ))}
+            {rule !== 'rate' && (
+              <text x={262} y={y + 18} textAnchor="middle" fontSize={17} fontWeight={600} fill={met ? '#1f7a3d' : RED}>{met ? '✓' : '✗'}</text>
+            )}
+          </g>
+        )
+      })}
+      <text x={170} y={154} textAnchor="middle" fontSize={11} fill={MUT}>{t(caption, lang)}</text>
+    </>
+  )
+}
+
+function Horizon({ accent, lang }: { accent: string; lang: Lang }) {
+  // Success falls along a logistic curve and crosses 50% at x = 172.
+  const curve = Array.from({ length: 48 }, (_, i) => {
+    const x = 54 + i * 5
+    return `${x} ${(132 - 100 / (1 + Math.exp((x - 172) / 26))).toFixed(1)}`
+  }).join(' L ')
+  return (
+    <>
+      <line x1={54} y1={22} x2={54} y2={132} stroke={AX} strokeWidth={1.5} />
+      <line x1={54} y1={132} x2={294} y2={132} stroke={AX} strokeWidth={1.5} />
+      <path d={`M ${curve}`} fill="none" stroke={accent} strokeWidth={2.5} />
+      <path d="M54 82 L172 82 L172 132" fill="none" stroke={RED} strokeWidth={1.3} strokeDasharray="4 3" />
+      <circle cx={172} cy={82} r={5} fill={RED} />
+      <text x={182} y={78} fontSize={12} fill={RED}>{t('figHorizon', lang)}</text>
+      <text x={48} y={86} textAnchor="end" fontSize={11} fill={RED}>50{lang === 'fr' ? '\u00a0' : ''}%</text>
+      <text x={16} y={78} textAnchor="middle" fontSize={11} fill={MUT} transform="rotate(-90 16 78)">{t('figSuccess', lang)}</text>
+      <text x={174} y={152} textAnchor="middle" fontSize={11} fill={MUT}>{t('figHorizonX', lang)}</text>
+    </>
+  )
+}
+
+function Faults({ accent, lang }: { accent: string; lang: Lang }) {
+  const bars = [
+    { label: 'figNormal', value: 0.72, y: 30, opacity: 0.45 },
+    { label: 'figFaults', value: 0.54, y: 78, opacity: 1 },
+  ] as const
+  return (
+    <>
+      {bars.map(({ label, value, y, opacity }) => (
+        <g key={label}>
+          <text x={98} y={y + 21} textAnchor="end" fontSize={12} fill={INK}>{t(label, lang)}</text>
+          <rect x={108} y={y} width={180} height={32} rx={6} fill={OFF} stroke={OFS} strokeWidth={1.2} />
+          <rect x={108} y={y} width={180 * value} height={32} rx={6} fill={accent} opacity={opacity} />
+          <text x={116} y={y + 21} fontSize={13} fontWeight={600} fill="#fff" fontFamily="'IBM Plex Mono', monospace">
+            {lang === 'fr' ? String(value).replace('.', ',') : value}
+          </text>
+        </g>
+      ))}
+      <text x={170} y={142} textAnchor="middle" fontSize={11} fill={MUT}>{t('figFaultsCaption', lang)}</text>
     </>
   )
 }

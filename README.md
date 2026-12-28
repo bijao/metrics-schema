@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/bijao/metrics-schema/actions/workflows/ci.yml/badge.svg)](https://github.com/bijao/metrics-schema/actions/workflows/ci.yml)
 
-Une référence interactive, en français et en anglais, de 42 métriques utilisées en
-data science. Chaque fiche donne la formule complète et ses notations, la façon de lire
+Une référence interactive, en français et en anglais, de 86 métriques : 42 pour le
+machine learning classique et 44 pour l'IA générative et les agents. Chaque fiche donne la formule complète et ses notations, la façon de lire
 la valeur, un exemple calculé pas à pas, ce que la métrique veut dire et ne veut pas
 dire, des cas d'usage, les pièges et des astuces.
 
@@ -11,9 +11,11 @@ dire, des cas d'usage, les pièges et des astuces.
 
 [![Page d'accueil de Metrics Schema](assets/accueil.png)](https://metrics-schema.vercel.app)
 
-*An interactive reference of 42 data-science metrics, in English and French.*
+*An interactive reference of 86 metrics for machine learning, generative AI and agents, in English and French.*
 
 ## Contenu
+
+### Machine learning classique
 
 | Famille | Métriques |
 | --- | --- |
@@ -24,9 +26,29 @@ dire, des cas d'usage, les pièges et des astuces.
 | Probabilités et calibration | Brier, ECE, KL, Cross-Entropy |
 | Statistiques et dérive | p-value, intervalle de confiance, Pearson, Spearman, KS, PSI |
 
+### IA générative et agentique
+
+| Famille | Métriques |
+| --- | --- |
+| Qualité et préférence | Perplexity, BLEU, ROUGE-L, BERTScore, Win Rate, Bradley–Terry, Judge–Human Agreement, Eval Standard Error, Paired Difference |
+| Factualité et RAG | Faithfulness, Context Precision, Context Recall, Answer Relevancy, Noise Sensitivity, FActScore, Correct Given Attempted, Semantic Entropy |
+| Agents : réussite et fiabilité | Task Success Rate, pass@k, pass^k, 50% Time Horizon, Fault Robustness |
+| Agents : trajectoire et outils | Tool Call Accuracy, Tool Call F1, Trajectory Match, Calls per Run, Tool Error Rate, Loop Rate, Milestone KPI |
+| Latence et débit | TTFT, TPOT, End-to-End Latency, Output Throughput, Goodput |
+| Coût et usage en production | Tokens per Task, Cost per Successful Task, Cache Hit Rate, Resolution Rate, Escalation Rate |
+| Sécurité et garde-fous | Attack Success Rate, Utility Under Attack, Policy Violation Rate, False Refusal Rate, StrongREJECT |
+
+[![Section IA générative et agentique](assets/ia-generative.png)](https://metrics-schema.vercel.app/#genai)
+
+Ces fiches indiquent aussi qui attribue la note (code, LLM juge ou humain), quand mesurer,
+le statut de la définition, les fiches liées et les sources, avec leur date de consultation.
+
 ## Fonctionnalités
 
-- Filtre par famille et recherche dans les noms, les définitions et les exemples.
+- Deux sections, chacune avec son adresse, ses filtres et son compteur :
+  [`#genai`](https://metrics-schema.vercel.app/#genai) ouvre celle sur l'IA générative.
+- Recherche dans les noms, les définitions et les exemples, qui signale aussi les résultats
+  de l'autre section.
 - Formules composées en LaTeX avec [KaTeX](https://katex.org), lisibles par les lecteurs d'écran.
 - Fiche détaillée avec un schéma, accessible par un lien direct, par exemple
   [`#rmsle`](https://metrics-schema.vercel.app/#rmsle).
@@ -50,9 +72,11 @@ npm run build    # vérification des types et version de production
 
 ```
 src/
-  data/metrics.ts      # les 42 métriques en anglais et leurs familles
+  data/metrics.ts      # les 42 métriques classiques en anglais et leurs familles
   data/metricsFr.ts    # la traduction française
   data/guides/         # formules LaTeX, notations et interprétation, dans les deux langues
+  data/genai/          # les 44 fiches d'IA générative, un fichier par famille, et leurs sources
+  routing.ts           # adresses des sections et des fiches
   latex.ts             # rendu des formules, virgule décimale en français
   components/          # liste, carte, fiche détaillée et schémas SVG
   i18n.tsx             # textes de l'interface dans les deux langues
@@ -60,6 +84,8 @@ src/
 tests/
   metrics.test.ts      # données complètes et exemples chiffrés recalculés
   guides.test.ts       # formules valides et calculs détaillés recalculés
+  genai.test.ts        # fiches d'IA générative complètes et exemples recalculés
+  routing.test.ts      # adresses uniques, et liens déjà publiés inchangés
 ```
 
 Les tests vérifient que chaque métrique existe dans les deux langues et que chaque

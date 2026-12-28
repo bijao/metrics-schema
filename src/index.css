@@ -108,6 +108,63 @@ button {
   max-width: 640px;
   margin: 14px 0 0;
 }
+/* ---- section switch ---- */
+.sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 26px;
+}
+.sections a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 15px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 17px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.sections a:hover {
+  border-color: var(--ink);
+}
+.sections a[aria-current] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.sections a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.sections small {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 400;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.sections + .subtitle {
+  margin-top: 24px;
+}
+.elsewhere {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  margin: 22px 0 0;
+}
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
 .legend {
   display: flex;
   gap: 24px;
@@ -259,7 +316,7 @@ button {
 /* ---- card grid ---- */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 .card {
@@ -311,7 +368,6 @@ button {
   letter-spacing: 0.06em;
   color: #9a8f7c;
   text-align: right;
-  white-space: nowrap;
 }
 .card-formula {
   font-size: 14px;
@@ -617,6 +673,57 @@ button {
 .badge.dir .icon {
   font-size: 15px;
 }
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px 24px;
+  margin: 22px 0 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--rule);
+}
+.facts dt {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.facts dd {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.facts code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.references {
+  display: grid;
+  gap: 28px;
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+}
+.references ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.sources {
+  display: grid;
+  gap: 8px;
+}
+.sources small {
+  color: var(--faint);
+}
 .detail-hero {
   background: var(--card);
   border: 1px solid var(--card-border);
@@ -842,7 +949,8 @@ button {
   .notation > div {
     grid-template-columns: 96px minmax(0, 1fr);
   }
-  .meanings {
+  .meanings,
+  .sections {
     grid-template-columns: minmax(0, 1fr);
   }
 }
