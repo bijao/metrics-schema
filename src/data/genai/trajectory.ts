@@ -400,7 +400,7 @@ export const TRAJECTORY: GenaiFamily = {
         ],
         tips: [
           ['Set a maximum number of steps, and count the runs that reach it.', 'Fixez un nombre maximal d’étapes, et comptez les exécutions qui l’atteignent.'],
-          ['Tell the agent that it is repeating itself: this is sometimes enough to free it.', 'Signalez à l’agent qu’il se répète : cela suffit parfois à le débloquer.'],
+          ['Do not count on a simple “do not repeat yourself” message: in a 2026 study of a small model, its effect was not significant.', 'Ne comptez pas sur un simple message « ne te répète pas » : dans une étude de 2026 sur un petit modèle, son effet n’était pas significatif.'],
         ],
       },
       facts: {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { t, useLang } from '../i18n'
-import type { Metric, MetricFacts } from '../types'
+import type { Metric, MetricFacts, Source } from '../types'
 
 /** How the metric is obtained: who scores, when, and how settled it is. */
 export function Facts({ facts }: { facts: MetricFacts }) {
@@ -25,11 +25,26 @@ export function Facts({ facts }: { facts: MetricFacts }) {
   )
 }
 
-/** Links to related metrics, then the sources of the definition. */
-export function References({ facts, metrics }: { facts: MetricFacts; metrics: Metric[] }) {
+/** Links to sources, with the month each was read. */
+export function SourceList({ sources }: { sources: Source[] }) {
   const { lang } = useLang()
   const month = (checked: string) =>
     new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(checked))
+  return (
+    <ul className="sources">
+      {sources.map((s) => (
+        <li key={s.url}>
+          <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>
+          <small> {t('checkedOn', lang)} {month(s.checked)}</small>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Links to related metrics, then the sources of the definition. */
+export function References({ facts, metrics }: { facts: MetricFacts; metrics: Metric[] }) {
+  const { lang } = useLang()
   return (
     <div className="references">
       <div>
@@ -44,14 +59,7 @@ export function References({ facts, metrics }: { facts: MetricFacts; metrics: Me
       </div>
       <div>
         <h2 className="section-label">{t('sourcesLabel', lang)}</h2>
-        <ul className="sources">
-          {facts.sources.map((s) => (
-            <li key={s.url}>
-              <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>
-              <small> {t('checkedOn', lang)} {month(s.checked)}</small>
-            </li>
-          ))}
-        </ul>
+        <SourceList sources={facts.sources} />
       </div>
     </div>
   )
