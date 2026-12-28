@@ -1,15 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { t, useLang } from '../i18n'
 import type { Lang, VizType } from '../types'
-
-// Shared palette for the diagrams.
-const AX = '#c9bda6'
-const MUT = '#8a7f6d'
-const OFF = '#f2ece0'
-const OFS = '#e2d9c6'
-const RED = '#b4522f'
-const INK = '#3a342b'
-const OFF_TEXT = '#b3a78f'
+import { GENAI_FIGURES } from './GenaiDiagram'
+import { AX, INK, MUT, OFF, OFF_TEXT, OFS, RED } from './palette'
 
 interface DiagramProps {
   type: VizType
@@ -60,7 +53,9 @@ function renderBody(
   if (type.startsWith('trials:')) return <Trials rule={type.slice(7)} accent={accent} lang={lang} />
   if (type === 'horizon') return <Horizon accent={accent} lang={lang} />
   if (type === 'faults') return <Faults accent={accent} lang={lang} />
-  return null
+  const [figure, ...part] = type.split(':')
+  const Figure = GENAI_FIGURES[figure]
+  return Figure ? <Figure part={part.join(':')} accent={accent} lang={lang} /> : null
 }
 
 function ConfusionMatrix({ type, accent, lang }: { type: string; accent: string; lang: Lang }) {

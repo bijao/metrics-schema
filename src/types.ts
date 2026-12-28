@@ -55,6 +55,20 @@ export type VizType =
   | `trials:${'rate' | 'any' | 'all'}` // tasks × attempts, with the rule that is applied
   | 'horizon'
   | 'faults'
+  | `overlap:${'words' | 'meaning' | 'question'}`
+  | `duel:${'win' | 'reject'}`
+  | 'tokens'
+  | 'agreement'
+  | 'passages'
+  | 'logistic'
+  | `claims:${number}/${number}` // marked claims out of the total
+  | `claims:${number}/${number}:bad`
+  | 'meanings'
+  | `path:${'arguments' | 'set' | 'order' | 'calls' | 'error' | 'loop' | 'milestones'}`
+  | `timeline:${'first' | 'rest' | 'all'}`
+  | `load:${'throughput' | 'goodput'}`
+  | `stack:${'attempted' | 'tokens' | 'cost' | 'cache'}`
+  | `gate:${'resolution' | 'escalation' | 'attack' | 'utility' | 'violation' | 'refusal'}`
 
 /** The two halves of the site. */
 export type SectionId = 'classic' | 'genai'

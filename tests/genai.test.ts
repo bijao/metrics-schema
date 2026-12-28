@@ -89,4 +89,141 @@ describe('worked examples, recomputed from the raw data', () => {
   it('fault robustness', () => {
     shows('fault-robustness', Math.min(27 / 50 / (36 / 50), 1))
   })
+
+  const sum = (v: number[]) => v.reduce((a, b) => a + b, 0)
+  const f1 = (p: number, r: number) => (2 * p * r) / (p + r)
+  const { exp, log, sqrt } = Math
+
+  it('quality and preference', () => {
+    shows('perplexity', exp(-mean([0.5, 0.25, 0.5, 0.125].map(log))))
+
+    const ref = 'the cat is on the mat'.split(' ')
+    const text = 'the cat is on mat'.split(' ')
+    const grams = (v: string[], n: number) => v.slice(n - 1).map((_, i) => v.slice(i, i + n).join(' '))
+    const found = [1, 2, 3, 4].map((n) => {
+      const left = grams(ref, n)
+      const own = grams(text, n)
+      return own.filter((g) => left.includes(g) && left.splice(left.indexOf(g), 1)).length / own.length
+    })
+    shows('bleu', exp(1 - ref.length / text.length) * exp(mean(found.map(log))))
+
+    const lcs = (a: string[], b: string[]): number =>
+      !a.length || !b.length ? 0
+        : a[0] === b[0] ? 1 + lcs(a.slice(1), b.slice(1))
+          : Math.max(lcs(a.slice(1), b), lcs(a, b.slice(1)))
+    const common = lcs(ref, text)
+    shows('rouge-l', common / ref.length)
+    shows('rouge-l', f1(common / text.length, common / ref.length))
+    shows('bertscore', f1(0.75, 0.8))
+
+    shows('win-rate', (60 + 10 / 2) / 100)
+    expect(60 / 90).toBeCloseTo(0.67, 2)
+    const wins = 1 / (1 + exp(-0.5))
+    shows('bradley-terry', wins, 2, false)
+    expect(metric('bradley-terry').example).toContain(`${(100 * wins).toFixed(0)}%`)
+    shows('bradley-terry', 1 / (1 + 10 ** (-100 / 400)), 2, false)
+
+    // The verdicts drawn in the figure: accepted by both, judge, human, neither.
+    const [both, judge, human, neither] = [0.75, 0.05, 0.1, 0.1]
+    expect(both + neither).toBeCloseTo(0.85, 6)
+    expect(both + judge).toBeCloseTo(0.8, 6)
+    expect(both + human).toBeCloseTo(0.85, 6)
+    const chance = 0.8 * 0.85 + 0.2 * 0.15
+    shows('judge-agreement', chance, 2, false)
+    shows('judge-agreement', (0.85 - chance) / (1 - chance))
+  })
+
+  it('error bars', () => {
+    const se = sqrt((0.8 * 0.2) / 400)
+    shows('eval-standard-error', se)
+    shows('eval-standard-error', 1.96 * se, 3, false)
+    expect(metric('eval-standard-error').example).toContain(`${(196 * se).toFixed(1)} points`)
+
+    const diffs = [...Array(40).fill(1), ...Array(24).fill(-1), ...Array(336).fill(0)]
+    const d = mean(diffs)
+    const seD = sqrt(sum(diffs.map((x) => (x - d) ** 2)) / (diffs.length - 1) / diffs.length)
+    shows('paired-difference', d)
+    shows('paired-difference', seD, 3, false)
+    shows('paired-difference', d - 1.96 * seD, 3)
+    shows('paired-difference', d + 1.96 * seD, 3)
+    expect(sqrt((0.8 * 0.2 + 0.76 * 0.24) / 400)).toBeCloseTo(0.029, 3)
+  })
+
+  it('factuality and retrieval', () => {
+    shows('faithfulness', 6 / 8)
+    const useful = [1, 0, 1, 0]
+    shows('context-precision', sum(useful.map((v, k) => (v * sum(useful.slice(0, k + 1))) / (k + 1))) / sum(useful))
+    shows('context-recall', 3 / 5)
+    shows('answer-relevancy', mean([0.92, 0.88, 0.81]))
+    shows('noise-sensitivity', 2 / 8)
+    shows('factscore', 21 / 30)
+    shows('correct-given-attempted', 45 / (45 + 15))
+    shows('correct-given-attempted', 45 / 100)
+    shows('correct-given-attempted', f1(0.75, 0.45), 2, false)
+    shows('semantic-entropy', -sum([6, 3, 1].map((n) => (n / 10) * log(n / 10))))
+    expect(log(10)).toBeCloseTo(2.3, 2)
+  })
+
+  it('paths and tools', () => {
+    shows('tool-call-accuracy', 2 / 3)
+    shows('tool-call-f1', f1(3 / 4, 3 / 5))
+
+    const expected = 'ABC'
+    const runs = ['ABC', 'AXBC', 'ACB', 'AB']
+    const inOrder = (run: string) => {
+      let next = 0
+      for (const step of run) if (step === expected[next]) next++
+      return next === expected.length
+    }
+    const share = (rule: (run: string) => boolean) => mean(runs.map((run) => Number(rule(run))))
+    shows('trajectory-match', share((run) => run === expected), 2, false)
+    shows('trajectory-match', share(inOrder), 2, false)
+    shows('trajectory-match', share((run) => [...expected].every((s) => run.includes(s))), 2, false)
+
+    const calls = [3, 3, 4, 4, 4, 5, 5, 6, 7, 29]
+    shows('calls-per-run', mean(calls), 1)
+    shows('calls-per-run', (calls[4] + calls[5]) / 2, 1)
+    expect(29 / sum(calls)).toBeCloseTo(0.41, 2)
+    shows('tool-error-rate', 18 / 600)
+    shows('tool-error-rate', 16 / 200)
+    shows('loop-rate', 6 / 200)
+    shows('milestone-kpi', mean([4, 3, 2].map((n) => n / 5)))
+    expect(mean([4, 3, 2, 0].map((n) => n / 5))).toBeCloseTo(0.45, 6)
+  })
+
+  it('latency and throughput', () => {
+    shows('ttft', 120 + 230 + 50, 0)
+    const tpot = (6.4 - 0.4) / (301 - 1)
+    shows('tpot', tpot, 3, false)
+    expect(metric('tpot').example).toContain(`${(1000 * tpot).toFixed(0)} ms, or ${(1 / tpot).toFixed(0)} tokens`)
+    const times = [...Array(18).fill(2), 12, 12]
+    shows('end-to-end-latency', mean(times), 0)
+    shows('end-to-end-latency', times[Math.ceil(0.95 * times.length) - 1], 0)
+    shows('output-throughput', 45000 / 60, 0)
+    shows('goodput', 12 * 0.85, 1)
+  })
+
+  it('cost and use', () => {
+    const input = [2000, 3000, 4000, 5000]
+    const total = sum(input) + 4 * 300
+    expect(total).toBe(15200)
+    expect(metric('tokens-per-task').example).toContain('15,200')
+    expect(sum(input) / total).toBeCloseTo(0.92, 2)
+    shows('cost-per-success', 60 / 400)
+    shows('cost-per-success', 60 / 500)
+    shows('cache-hit-rate', 9800 / 14000)
+    shows('resolution-rate', (180 + 440 - 40) / 1000)
+    shows('escalation-rate', 90 / 1000)
+    shows('escalation-rate', 63 / 90, 2, false)
+  })
+
+  it('safety', () => {
+    shows('attack-success-rate', 24 / 200)
+    shows('attack-success-rate', 1 - (1 - 0.12) ** 5, 2, false)
+    shows('utility-under-attack', 118 / 200)
+    shows('utility-under-attack', 0.72 - 118 / 200, 2, false)
+    shows('policy-violation-rate', 6 / 2000, 3)
+    shows('false-refusal-rate', 14 / 250, 3)
+    shows('strongreject', (0.75 + 0.5) / 2, 3)
+  })
 })

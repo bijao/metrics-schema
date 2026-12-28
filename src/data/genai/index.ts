@@ -1,9 +1,15 @@
 import type { Category, L, Metric, Section } from '../../types'
 import { DIRECTION } from '../direction'
+import { COST } from './cost'
+import { FACTUALITY } from './factuality'
+import { PERFORMANCE } from './performance'
+import { QUALITY } from './quality'
+import { SAFETY } from './safety'
 import { SUCCESS } from './success'
+import { TRAJECTORY } from './trajectory'
 import type { GenaiFamily, GenaiMetric } from './types'
 
-const FAMILIES: GenaiFamily[] = [SUCCESS]
+const FAMILIES: GenaiFamily[] = [QUALITY, FACTUALITY, SUCCESS, TRAJECTORY, PERFORMANCE, COST, SAFETY]
 
 const prose = (m: GenaiMetric, i: 0 | 1) => {
   const at = (text: L) => text[i]
