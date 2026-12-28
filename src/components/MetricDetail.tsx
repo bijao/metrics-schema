@@ -12,6 +12,7 @@ import type { L, Metric } from '../types'
 import { Diagram } from './Diagram'
 import { Facts, References } from './Facts'
 import { Math, RichText } from './Math'
+import { Practices } from './Practices'
 
 interface MetricDetailProps {
   /** The metrics of the section, in reading order. */
@@ -38,7 +39,7 @@ function Points({ items }: { items: L[] }) {
 
 /** The detail view for a single metric: formula and notation, a large figure,
  *  how to read the value, a worked computation, what the value does and does not
- *  mean, use cases, pitfalls and tips, and prev/next navigation. Supports keyboard nav (←/→ to flip, Esc to return). */
+ *  mean, use cases, pitfalls, tips and sourced practices, and prev/next navigation. Supports keyboard nav (←/→ to flip, Esc to return). */
 export function MetricDetail({ metrics, index, related, onBack, onNavigate }: MetricDetailProps) {
   const { lang } = useLang()
   const total = metrics.length
@@ -195,6 +196,8 @@ export function MetricDetail({ metrics, index, related, onBack, onNavigate }: Me
             <h2 className="section-label">{t('tipsLabel', lang)}</h2>
             <Points items={guide.tips} />
           </div>
+
+          <Practices slug={m.slug} />
 
           {m.facts && <References facts={m.facts} metrics={related} />}
         </div>

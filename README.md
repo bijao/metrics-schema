@@ -5,7 +5,7 @@
 Une référence interactive, en français et en anglais, de 86 métriques : 42 pour le
 machine learning classique et 44 pour l'IA générative et les agents. Chaque fiche donne la formule complète et ses notations, la façon de lire
 la valeur, un exemple calculé pas à pas, ce que la métrique veut dire et ne veut pas
-dire, des cas d'usage, les pièges et des astuces.
+dire, des cas d'usage, les pièges, des astuces et des bonnes pratiques tirées d'études citées.
 
 **[Ouvrir le site](https://metrics-schema.vercel.app)**
 
@@ -43,6 +43,21 @@ dire, des cas d'usage, les pièges et des astuces.
 Ces fiches indiquent aussi qui attribue la note (code, LLM juge ou humain), quand mesurer,
 le statut de la définition, les fiches liées et les sources, avec leur date de consultation.
 
+## Bonnes pratiques
+
+Chaque fiche contient des pratiques pour améliorer la métrique, ou pour bien la mesurer
+quand la faire monter n'a pas de sens, comme pour la p-value : 222 pratiques et 238 sources
+en tout. Chacune donne ce que dit la source, sa limite, et le niveau de preuve :
+
+| Niveau | Sens |
+| --- | --- |
+| Théorie | résultat mathématique ou définition |
+| Une étude | mesuré dans une étude |
+| Plusieurs études | observé par plusieurs études indépendantes |
+| Recommandation | conseil d'experts ou d'éditeur, effet non mesuré |
+
+Un résultat vaut pour les conditions étudiées : il reste à vérifier sur vos propres données.
+
 ## Fonctionnalités
 
 - Deux sections, chacune avec son adresse, ses filtres et son compteur :
@@ -76,6 +91,7 @@ src/
   data/metricsFr.ts    # la traduction française
   data/guides/         # formules LaTeX, notations et interprétation, dans les deux langues
   data/genai/          # les 44 fiches d'IA générative, un fichier par famille, et leurs sources
+  data/practices/      # les bonnes pratiques et leurs sources, un fichier par famille
   routing.ts           # adresses des sections et des fiches
   latex.ts             # rendu des formules, virgule décimale en français
   components/          # liste, carte, fiche détaillée et schémas SVG
@@ -85,6 +101,7 @@ tests/
   metrics.test.ts      # données complètes et exemples chiffrés recalculés
   guides.test.ts       # formules valides et calculs détaillés recalculés
   genai.test.ts        # fiches d'IA générative complètes et exemples recalculés
+  practices.test.ts    # bonnes pratiques présentes pour chaque métrique, avec leurs sources
   routing.test.ts      # adresses uniques, et liens déjà publiés inchangés
 ```
 

@@ -98,6 +98,30 @@ export interface MetricFacts {
   related: string[]
 }
 
+/** What a practice rests on: a mathematical result, one study, several
+ *  independent studies, or the advice of a vendor or standards body. */
+export type Evidence = 'theory' | 'study' | 'replicated' | 'guidance'
+
+/** One way to improve a metric, or to measure it soundly, with its backing. */
+export interface Practice {
+  action: L
+  /** What the sources report, and under which conditions. */
+  finding: L
+  /** Where it stops holding, or what it can make worse. */
+  limit: L
+  evidence: Evidence
+  sources: Source[]
+}
+
+/** The practices of a metric. `measure` is for metrics that should not be
+ *  pushed up or down for their own sake, such as a p-value. */
+export interface MetricPractices {
+  kind: 'improve' | 'measure'
+  items: Practice[]
+  /** Said when the evidence is thin or missing. */
+  note?: L
+}
+
 /** A single metric, as authored in the source data. */
 export interface RawMetric {
   name: string
